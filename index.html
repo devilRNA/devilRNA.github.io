@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Xing Liu の制作・研究。数式レンダリング、最適化アルゴリズムの再現、家電選びを支援する対話システム。">
+  <meta name="description" content="Xing Liu の制作・研究。数式レンダリング、乱流モデルと最適化アルゴリズムの再現、家電選びを支援する対話システム。">
   <title>Xing Liu | Projects and research</title>
   <style>
     :root {
@@ -140,6 +140,16 @@
         </p>
       </article>
 
+      <article class="project" id="no-dm-ja">
+        <h3><span lang="en">NO_DM</span> の乱流モデル再現</h3>
+        <time class="date" datetime="2026-04">開始時期　2026年4月ごろ</time>
+        <p>二次元の Kolmogorov 流れを対象に、Fourier Neural Operator（FNO）の予測に拡散モデルで補正を加える手法を再現しました。流れ場の誤差とエネルギースペクトルを比較し、細かな渦に対応する高波数成分を評価しました。</p>
+        <p>再現実験では、FNO 単体で不足していた高波数域のエネルギーが補正によって一部回復しました。参照データと自前のシミュレーションを比較し、計算格子とダウンサンプリングの条件が高波数域の評価に影響することも確認しました。</p>
+        <p class="project-links">
+          <a href="https://doi.org/10.1098/rspa.2024.0819">原論文（Oommen ほか、2025年）</a>
+        </p>
+      </article>
+
       <article class="project">
         <h3>DKCBKA の再現実験</h3>
         <time class="date" datetime="2026-01-18">初回コミット　2026年1月18日</time>
@@ -169,6 +179,16 @@
         <p class="project-links">
           <a href="https://github.com/devilRNA/formula-tex-rendering">Code and example</a>
           <a href="https://github.com/devilRNA/formula-tex-rendering/releases/tag/v0.1.0">Installation package</a>
+        </p>
+      </article>
+
+      <article class="project" id="no-dm-en">
+        <h3>NO_DM reproduction for turbulent flow</h3>
+        <time class="date" datetime="2026-04">Started around April 2026</time>
+        <p>I reproduced the two-dimensional Kolmogorov flow case, using a diffusion model conditioned on Fourier Neural Operator (FNO) predictions. I compared flow-field errors and energy spectra to assess the influence of the correction on small-scale flow.</p>
+        <p>In this experiment, the diffusion correction recovered part of the high-wavenumber energy underestimated by the FNO. Comparing the reference data with my own simulations also showed how the simulation grid and downsampling affect the high-wavenumber end of the spectrum.</p>
+        <p class="project-links">
+          <a href="https://doi.org/10.1098/rspa.2024.0819">Original paper (Oommen et al., 2025)</a>
         </p>
       </article>
 
