@@ -7,4 +7,4 @@ A one-page project index in Japanese and English. [Open the website](https://dev
 
 ## NO_DM
 
-Work began around **April 2026**. The project entry summarizes the reproduction of a two-dimensional turbulent flow case and what the energy spectra revealed. [Japanese](https://devilrna.github.io/#no-dm-ja) · [English](https://devilrna.github.io/#no-dm-en)
+Work began around **April 2026**. The project entry includes the forecast and diffusion pipeline, a vorticity comparison from the reproduction, and measured energy-spectrum and vorticity-field errors. [Japanese](https://devilrna.github.io/#no-dm-ja) · [English](https://devilrna.github.io/#no-dm-en)

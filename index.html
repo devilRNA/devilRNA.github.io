@@ -106,12 +106,128 @@
 
     main { padding-bottom: 2.5rem; }
 
+
+    .study-highlight {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      column-gap: 0.75rem;
+      row-gap: 0;
+      border-left: 3px solid var(--accent);
+      padding: 0.35rem 0.75rem;
+      background: #edf4ed;
+      color: var(--accent);
+    }
+
+    .study-highlight strong {
+      font-size: clamp(1.9rem, 6vw, 2.55rem);
+      line-height: 1.15;
+    }
+
+    .study-subhead { margin: 1.35rem 0 0.45rem; font-size: 1.06em; line-height: 1.4; }
+
+    .study-example { margin: 1rem 0; }
+    .study-example figcaption, .study-chart figcaption {
+      margin-top: 0.45rem;
+      color: var(--muted);
+      font-size: var(--secondary-size);
+    }
+
+    .study-panels {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.6rem;
+    }
+
+    .study-panel-label {
+      display: block;
+      margin-top: 0.3rem;
+      line-height: 1.4;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    .study-snapshot {
+      aspect-ratio: 1;
+      background-color: #eadfec;
+      background-image: url("assets/no-dm-vorticity-spectra.png");
+      background-repeat: no-repeat;
+      background-size: 827.81457% 472.40618%;
+      background-position: 67.66758% var(--snapshot-y);
+      border-radius: 0.25rem;
+    }
+
+    .study-snapshot--reference { --snapshot-y: 4.20865%; }
+    .study-snapshot--fno { --snapshot-y: 33.01719%; }
+    .study-snapshot--diffusion { --snapshot-y: 61.88500%; }
+
+    .study-flow {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.05rem;
+      list-style: none;
+      padding: 0;
+      margin: 0.65rem 0;
+    }
+
+    .study-flow li {
+      position: relative;
+      border: 1px solid var(--rule);
+      border-radius: 0.25rem;
+      padding: 0.45rem 0.6rem;
+      line-height: 1.55;
+      background: #fff;
+    }
+
+    .study-flow li + li::before {
+      content: "→";
+      position: absolute;
+      inset-inline-start: -1rem;
+      color: var(--accent);
+    }
+
+    .study-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      margin: 0.75rem 0;
+      line-height: 1.55;
+    }
+
+    .study-table caption {
+      color: var(--muted);
+      text-align: start;
+      font-size: var(--secondary-size);
+    }
+
+    .study-table th, .study-table td {
+      padding: 0.48rem 0.25rem;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+
+    .study-table th:first-child { width: 48%; text-align: start; }
+    .study-table th:not(:first-child), .study-table td { text-align: end; }
+
+    .study-details { margin: 0.8rem 0; }
+    .study-details summary { color: var(--accent); cursor: pointer; }
+    .study-chart { margin: 0.75rem 0; }
+    .study-chart img { display: block; width: 100%; height: auto; }
+
     @media (max-width: 600px) {
       :root { --body-size: 18px; }
       .shell { width: calc(100% - 2rem); }
       .masthead { padding-block: 2.5rem 1.5rem; }
       .language { padding-top: 1.75rem; }
       .project { padding-block: 1.25rem; }
+      .study-flow { grid-template-columns: 1fr; }
+      .study-flow li + li::before {
+        content: "↓";
+        inset-inline-start: 0.65rem;
+        inset-block-start: -1.18rem;
+      }
+      .study-panels { gap: 0.4rem; }
     }
   </style>
 </head>
@@ -143,8 +259,44 @@
       <article class="project" id="no-dm-ja">
         <h3><span lang="en">NO_DM</span> の乱流モデル再現</h3>
         <time class="date" datetime="2026-04">開始時期　2026年4月ごろ</time>
-        <p>二次元の Kolmogorov 流れを対象に、Fourier Neural Operator（FNO）の予測に拡散モデルで補正を加える手法を再現しました。流れ場の誤差とエネルギースペクトルを比較し、細かな渦に対応する高波数成分を評価しました。</p>
-        <p>再現実験では、FNO 単体で不足していた高波数域のエネルギーが補正によって一部回復しました。参照データと自前のシミュレーションを比較し、計算格子とダウンサンプリングの条件が高波数域の評価に影響することも確認しました。</p>
+        <p>公開の二次元 Kolmogorov 流れを対象に、FNO が予測した渦度場を拡散モデルで補正し、細かい渦の成分をどこまで再現できるかを調べました。</p>
+        <p class="study-highlight"><strong>97.8%</strong><span>エネルギースペクトル誤差の低減（FNO 単体比、32 ステップ）</span></p>
+
+        <figure class="study-example">
+          <div class="study-panels">
+            <div><div class="study-snapshot study-snapshot--reference" role="img" aria-label="時刻18の参照渦度場"></div><span class="study-panel-label">参照場</span></div>
+            <div><div class="study-snapshot study-snapshot--fno" role="img" aria-label="同じ時刻の FNO の予測"></div><span class="study-panel-label">FNO</span></div>
+            <div><div class="study-snapshot study-snapshot--diffusion" role="img" aria-label="同じ時刻の拡散補正後の予測"></div><span class="study-panel-label">FNO＋拡散</span></div>
+          </div>
+          <figcaption>再現実験の比較図から同一時刻（t = 18）の渦度場を抜粋。<a href="assets/no-dm-vorticity-spectra.png">全時刻とエネルギースペクトルの比較図</a></figcaption>
+        </figure>
+
+        <h4 class="study-subhead" id="no-dm-method-ja">モデル構成と検証</h4>
+        <ol class="study-flow" role="list" aria-labelledby="no-dm-method-ja">
+          <li>流れ場の時系列を入力</li>
+          <li>FNO で今後の流れを予測</li>
+          <li>FNO の予測を条件に拡散モデルで補正</li>
+        </ol>
+        <p>FNO と条件付き拡散モデルを順に学習し、補正前後を同じ参照流れ場で評価しました。</p>
+
+        <table class="study-table">
+          <caption>FNO 単体の誤差を 100 とした再現実験の比較</caption>
+          <thead><tr><th scope="col">評価指標</th><th scope="col">FNO</th><th scope="col">FNO＋拡散<br>32 ステップ</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">対数エネルギースペクトルの相対 MSE</th><td>100</td><td>2.2</td></tr>
+            <tr><th scope="row">渦度場の相対 MSE</th><td>100</td><td>108.3</td></tr>
+          </tbody>
+        </table>
+        <p>16 ステップでは、スペクトル誤差が FNO 単体の 2.9% まで下がりました。拡散のサンプリング時間は 32 ステップ時の約半分です。</p>
+
+        <details class="study-details">
+          <summary>サンプリング回数の比較を見る</summary>
+          <figure class="study-chart">
+            <img src="assets/no-dm-sampling.png" width="1143" height="666" loading="lazy" alt="拡散4、8、16、32、64ステップのスペクトル誤差は、FNO 単体を100%とすると195.5%、12.1%、2.9%、2.2%、2.1%。">
+            <figcaption>サンプリング回数を変えたときの対数エネルギースペクトル誤差。FNO 単体を 100% とし、縦軸は対数目盛です。</figcaption>
+          </figure>
+        </details>
+
         <p class="project-links">
           <a href="https://doi.org/10.1098/rspa.2024.0819">原論文（Oommen ほか、2025年）</a>
         </p>
@@ -185,8 +337,44 @@
       <article class="project" id="no-dm-en">
         <h3>NO_DM reproduction for turbulent flow</h3>
         <time class="date" datetime="2026-04">Started around April 2026</time>
-        <p>I reproduced the two-dimensional Kolmogorov flow case, using a diffusion model conditioned on Fourier Neural Operator (FNO) predictions. I compared flow-field errors and energy spectra to assess the influence of the correction on small-scale flow.</p>
-        <p>In this experiment, the diffusion correction recovered part of the high-wavenumber energy underestimated by the FNO. Comparing the reference data with my own simulations also showed how the simulation grid and downsampling affect the high-wavenumber end of the spectrum.</p>
+        <p>I tested how well conditional diffusion can recover small-scale vorticity from Fourier Neural Operator (FNO) predictions on the public two-dimensional Kolmogorov flow benchmark.</p>
+        <p class="study-highlight"><strong>97.8%</strong><span>lower energy-spectrum error than FNO alone at 32 diffusion steps</span></p>
+
+        <figure class="study-example">
+          <div class="study-panels">
+            <div><div class="study-snapshot study-snapshot--reference" role="img" aria-label="Reference vorticity at time 18"></div><span class="study-panel-label">Reference</span></div>
+            <div><div class="study-snapshot study-snapshot--fno" role="img" aria-label="FNO predicted vorticity at the same time"></div><span class="study-panel-label">FNO</span></div>
+            <div><div class="study-snapshot study-snapshot--diffusion" role="img" aria-label="Diffusion-corrected vorticity at the same time"></div><span class="study-panel-label">FNO + diffusion</span></div>
+          </div>
+          <figcaption>Vorticity at the same time (t = 18), selected from the reproduction figure. <a href="assets/no-dm-vorticity-spectra.png">See all snapshots and spectra</a></figcaption>
+        </figure>
+
+        <h4 class="study-subhead" id="no-dm-method-en">Model and evaluation</h4>
+        <ol class="study-flow" role="list" aria-labelledby="no-dm-method-en">
+          <li>Input the flow history</li>
+          <li>Forecast the flow with FNO</li>
+          <li>Refine it with diffusion conditioned on the forecast</li>
+        </ol>
+        <p>I trained the FNO first, then trained the diffusion model with its forecasts as conditioning inputs. I evaluated both predictions against the same reference flow.</p>
+
+        <table class="study-table">
+          <caption>Reproduction results with FNO-only error set to 100</caption>
+          <thead><tr><th scope="col">Metric</th><th scope="col">FNO</th><th scope="col">FNO + diffusion<br>32 steps</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Log energy spectrum relative MSE</th><td>100</td><td>2.2</td></tr>
+            <tr><th scope="row">Vorticity field relative MSE</th><td>100</td><td>108.3</td></tr>
+          </tbody>
+        </table>
+        <p>At 16 steps, spectrum error was 2.9% of the FNO-only error. Diffusion sampling took about half as long as at 32 steps.</p>
+
+        <details class="study-details">
+          <summary>Compare diffusion step counts</summary>
+          <figure class="study-chart">
+            <img src="assets/no-dm-sampling.png" width="1143" height="666" loading="lazy" alt="At 4, 8, 16, 32 and 64 steps, spectrum error was 195.5%, 12.1%, 2.9%, 2.2% and 2.1% of the FNO-only error.">
+            <figcaption>Log energy spectrum error across diffusion step counts. The vertical axis is logarithmic, with FNO alone at 100%.</figcaption>
+          </figure>
+        </details>
+
         <p class="project-links">
           <a href="https://doi.org/10.1098/rspa.2024.0819">Original paper (Oommen et al., 2025)</a>
         </p>
