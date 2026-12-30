@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Xing Liu の制作・研究。Lean と AI による仕様の検証、数式レンダリング、乱流モデルと最適化アルゴリズムの再現、家電選びを支援する対話システム。">
+  <meta name="description" content="Xing Liu の制作・研究。WebSocket の状態遷移と DNS の並行更新の検証、数式レンダリング、乱流モデルと最適化アルゴリズムの再現、家電選びを支援する対話システム。">
   <title>Xing Liu | Projects and research</title>
   <style>
     :root {
@@ -106,6 +106,50 @@
 
     main { padding-bottom: 2.5rem; }
 
+
+    .verification {
+      margin: 0.85rem 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .verification details { border-top: 1px solid var(--rule); }
+
+    .verification summary {
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 10.4em minmax(0, 1fr) 0.85em;
+      align-items: baseline;
+      column-gap: 0.7em;
+      padding: 0.66rem 0.25rem;
+      line-height: 1.9;
+      list-style: none;
+    }
+
+    .verification summary::-webkit-details-marker { display: none; }
+    .verification summary strong { color: var(--accent); }
+    .verification summary:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
+    .verification summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .verification summary::after {
+      content: "";
+      width: 0.43em;
+      height: 0.43em;
+      border: solid var(--accent);
+      border-width: 0 2px 2px 0;
+      align-self: center;
+      justify-self: center;
+      transform: translateY(-0.1em) rotate(45deg);
+    }
+
+    .verification details[open] summary::after { transform: translateY(0.1em) rotate(225deg); }
+    .verification details[open] summary { background: #edf4ed; }
+    .verification details p { margin: 0.6rem 0.25rem 0.9rem; }
+
+    @media (max-width: 760px) {
+      .verification summary { grid-template-columns: minmax(0, 1fr) 0.85em; row-gap: 0.15em; }
+      .verification summary span { grid-column: 1; grid-row: 2; }
+      .verification summary::after { grid-column: 2; grid-row: 1; }
+    }
 
     .study-highlight {
       display: flex;
@@ -247,12 +291,31 @@
       <h2 id="ja-heading">日本語</h2>
 
       <article class="project" id="lean-ja">
-        <h3>Lean と AI で仕様の抜けを探す</h3>
+        <h3>WebSocket の状態遷移と DNS の並行更新を Lean で検証</h3>
         <time class="date" datetime="2026-12">2026年12月</time>
-        <p>WebSocket の自動再接続を「連続 3 回まで」に制限する仕様を検証しました。AI が作った実装例では、カウンタが 3 を超えないことを Lean で証明できました。ところが、再接続の指示を数えると 4 回。サーバーからの応答を待たずにカウンタがゼロに戻っていたためです。</p>
+        <p>WebSocket の接続管理では、一つの Lean モデルから TypeScript 用のテストケースと遷移表を生成しました。DNS の並行更新では、Lean と Python の二つのモデルで仕様の抜けを探しました。</p>
+        <div class="verification">
+          <details>
+            <summary><strong>遷移の網羅と証明</strong><span>BFS で 60 通りを列挙し、全 22 分岐を網羅</span></summary>
+            <p>ランダムテストでは、再接続を打ち切る分岐を通りませんでした。そこで幅優先探索（BFS）で到達可能な 10 状態を特定し、それぞれに 6 種類のイベントを与えました。うち 12 通りでは、切断中に応答を受け取るなどの異常を意図的に起こしました。</p>
+            <p>状態遷移を純粋関数として表した場合、この 60 通りで次の状態と操作列がモデルと一致すれば、任意の有限イベント列でも結果は一致します。この性質を Lean で証明しました。</p>
+          </details>
+          <details>
+            <summary><strong>遷移表の自動生成</strong><span>上限変更後も 84 通りで一致。通信はログで確認</span></summary>
+            <p>仕様と実装を別々に直さずに済むよう、Lean から TypeScript 用の遷移表を生成しました。再接続の上限を 3 回から 5 回に変えると、変更前の手書き版は 2 通りでモデルと食い違いましたが、再生成した表は全 84 通りで一致しました。</p>
+            <p>生成したのは、次の状態と操作を決める部分です。実際にソケットやタイマーを動かす部分は、ローカルサーバーと実行ログで別に検証しました。</p>
+          </details>
+          <details>
+            <summary><strong>仕様の独立レビュー</strong><span>不具合を含む 13 件の実装のうち 3 件が検査を通過</span></summary>
+            <p>追加の検査項目と不具合例を伏せて、別の AI に仕様のレビューを依頼しました。元の 4 条件をすべて満たすと Lean で証明できた実装でも、応答前にカウンタがゼロに戻ると、上限の 3 回を超えて 4 回目の再接続が指示されました。</p>
+            <p>DNS の並行更新モデルでは、更新完了時には存在したレコードが、古い版を削除した直後に消えました。完了時だけ確認しても、利用者がいつでも名前解決できるとは限りません。</p>
+          </details>
+        </div>
+        <p>私が問いを立て、実験を設計し、結果を解釈しました。モデル化・実装・証明・仕様レビューには AI を活用しました。</p>
         <p class="project-links">
-          <a href="https://github.com/devilRNA/lean-spec-experiments">実験記録とコード（GitHub）</a>
-          <a href="https://github.com/devilRNA/lean-spec-experiments/blob/main/experiments/websocket/results/retry-witness.txt">4 回目の再接続までのログ</a>
+          <a href="https://github.com/devilRNA/lean-spec-experiments">コードと再現手順（GitHub）</a>
+          <a href="https://github.com/devilRNA/lean-spec-experiments/blob/main/docs/websocket-experiment.md">WebSocket の検証記録</a>
+          <a href="https://github.com/devilRNA/lean-spec-experiments/blob/main/docs/dns-concurrency-experiment.md">DNS の検証記録</a>
         </p>
       </article>
 
@@ -335,12 +398,31 @@
       <h2 id="en-heading">English</h2>
 
       <article class="project" id="lean-en">
-        <h3>Finding gaps in specifications with Lean and AI</h3>
+        <h3>Verifying WebSocket state machines and concurrent DNS updates with Lean</h3>
         <time class="date" datetime="2026-12">December 2026</time>
-        <p>I tested whether a WebSocket client would stop after three consecutive retries. For one implementation generated by an AI agent, I proved in Lean that the counter never exceeded three. Yet the client issued four retry commands. It had reset the counter before receiving an acknowledgment from the server.</p>
+        <p>I used one Lean model of a WebSocket client to generate both tests and a transition table for TypeScript. For concurrent DNS updates, I used separate Lean and Python models to look for gaps in the specification.</p>
+        <div class="verification">
+          <details>
+            <summary><strong>Coverage and proof</strong><span>BFS yielded 60 test cases covering all 22 branches.</span></summary>
+            <p>Random tests missed the branch that stops retries. I used breadth-first search (BFS) to find all 10 reachable states and tested each with six events. Of those 60 cases, 12 injected events outside the normal operating assumptions.</p>
+            <p>I proved in Lean that if a pure transition function matches the model’s next state and ordered actions in all 60 cases, it also matches the model on every finite sequence of events.</p>
+          </details>
+          <details>
+            <summary><strong>Code generation</strong><span>All 84 cases matched after I changed the retry limit.</span></summary>
+            <p>I generated a TypeScript transition table from Lean so I could change the rule in one place. When I raised the retry limit from three to five, the unchanged handwritten code disagreed with the model in two cases. The regenerated table matched all 84 reachable cases.</p>
+            <p>The table determines the next state and which actions to take. I tested the wrapper that manages sockets and timers separately using a local server and runtime logs.</p>
+          </details>
+          <details>
+            <summary><strong>Independent review</strong><span>Three of 13 faulty variants passed my checks.</span></summary>
+            <p>I withheld my extra checks and fault examples from a second AI agent reviewing the specification. Lean verified all four original properties for one faulty variant. It still issued a fourth retry despite a limit of three because it reset the counter before the server replied.</p>
+            <p>In a separate model of concurrent DNS updates, cleanup removed active records just after an update finished. A check at completion passed even though the next lookup would fail.</p>
+          </details>
+        </div>
+        <p>I framed the questions, designed the experiments and interpreted the results. AI agents helped with modeling, implementation, proofs and specification review.</p>
         <p class="project-links">
-          <a href="https://github.com/devilRNA/lean-spec-experiments/blob/main/README.en.md">Experiments and code (GitHub)</a>
-          <a href="https://github.com/devilRNA/lean-spec-experiments/blob/main/experiments/websocket/results/retry-witness.txt">Trace of the fourth retry</a>
+          <a href="https://github.com/devilRNA/lean-spec-experiments/blob/main/README.en.md">Code and reproduction steps (GitHub)</a>
+          <a href="https://github.com/devilRNA/lean-spec-experiments/blob/main/docs/websocket-experiment.en.md">WebSocket experiments</a>
+          <a href="https://github.com/devilRNA/lean-spec-experiments/blob/main/docs/dns-concurrency-experiment.en.md">DNS experiments</a>
         </p>
       </article>
 
